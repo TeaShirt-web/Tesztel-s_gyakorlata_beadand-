@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Szám-összegző</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            max-width: 420px;
+            margin: 60px auto;
+            padding: 0 16px;
+            color: #222;
+        }
+        h1 { font-size: 1.6rem; }
+        .sor { display: flex; gap: 8px; margin-bottom: 16px; }
+        input { flex: 1; padding: 8px; font-size: 1rem; }
+        button { padding: 8px 14px; font-size: 1rem; cursor: pointer; }
+        .osszeg { font-size: 1.3rem; margin: 16px 0; }
+        #message { min-height: 1.4em; color: #b00020; }
+    </style>
+</head>
+<body>
+    <h1>Szám-összegző</h1>
+
+    <div class="sor">
+        <input id="number-input" type="number" step="1" placeholder="Írj be egy egész számot">
+        <button id="submit-button" type="button">Hozzáadás</button>
+    </div>
+
+    <p class="osszeg">Összeg: <strong id="sum">0</strong></p>
+    <p id="message"></p>
+
+    <button id="reset-button" type="button">Nullázás</button>
+
+    <script>
+        // Az oldal ugyanarról a szerverről töltődik be, mint az API,
+        // ezért elég a relatív útvonal (pl. "/sum").
+        const input = document.getElementById("number-input");
+        const sumElem = document.getElementById("sum");
+        const message = document.getElementById("message");
+
+        // Lekéri az aktuális összeget, és kiírja az oldalra.
+        async function frissitOsszeg() {
+            const valasz = await fetch("/sum");
+            const adat = await valasz.json();
+            sumElem.textContent = adat.sum;
+        }
+
+        // Beküldi a beírt számot a POST /numbers végpontra.
+        async function szamBekuldese() {
+            message.textContent = "";
+            const szoveg = input.value.trim();
+
+            if (szoveg === "") {
+                message.textContent = "Adj meg egy számot!";
+                return;
+            }
+
+            const valasz = await fetch("/numbers", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ number: Number(szoveg) })
+            });
+
+            if (valasz.ok) {
+                input.value = "";
+                await frissitOsszeg();
+            } else {
+                const adat = await valasz.json();
+                message.textContent = adat.error;   // az API hibaüzenete
+            }
+        }
+
+        // Kiüríti a tárolót a POST /reset végponttal.
+        async function nullazas() {
+            message.textContent = "";
+            await fetch("/reset", { method: "POST" });
+            await frissitOsszeg();
+        }
+
+        document.getElementById("submit-button").addEventListener("click", szamBekuldese);
+        document.getElementById("reset-button").addEventListener("click", nullazas);
+
+        // Enter lenyomására is küldjön.
+        input.addEventListener("keydown", function (e) {
+            if (e.key === "Enter") szamBekuldese();
+        });
+
+        // Betöltéskor rögtön kiírjuk az aktuális összeget.
+        frissitOsszeg();
+    </script>
+</body>
+</html>
