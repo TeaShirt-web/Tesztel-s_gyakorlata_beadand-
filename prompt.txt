@@ -4,7 +4,7 @@ AI-generálás naplója (4.1. TDD és BDD tesztfejlesztés)
 Használt AI: Claude (Anthropic), modell: Claude Opus 5.5
 Felület: claude.ai (Claude, agent mód GitHub-hozzáféréssel)
 Session link: https://claude.ai/code/session_015n97fo3PZiBt95fVmVvFXz
-Dátum: 2026-11-14
+Dátum: 2026-11-14 (tesztgenerálás), 2026-11-18 - 2026-11-30 (átnézések)
 
 Az AI a beszélgetés elején megkapta a teljes feladatleírást (csatolt szövegfájlként),
 és ennek alapján generálta a teszteket.
@@ -37,5 +37,47 @@ A tesztek által rögzített interfész (az implementációnak ehhez kell igazod
 - GET  /sum      -> 200, {"sum": <összeg>}
 - POST /reset    -> 200, kiüríti a tárolót
 
-A tesztek az implementáció előtt készültek (test-first), ezért app.py nélkül
-még pirosak (ImportError) - ez a TDD "red" fázisa.
+A tesztek az implementáció előtt készültek (test-first): app.py nélkül
+pirosak voltak (ImportError) - ez a TDD "red" fázisa. Az app.py-t ezután
+én írtam meg (4.2), amivel mind a 17 unit teszt és mind a 7 BDD eset
+(4 scenario, ebből egy 4 példasoros Scenario Outline) zöldre váltott ("green" fázis).
+
+
+További AI-használat (csak átnézés, nem generálás)
+==================================================
+
+Ugyanebben a beszélgetésben (a fenti session linken) a saját magam által
+elkészített fájlokat átnézettem az AI-jal. Az AI ezeket nem írta meg, csak
+visszajelzést adott, a javításokat én végeztem el.
+
+Promptok (pontosan, ahogy beírtam):
+
+4. prompt (az app.py kódjával):
+   "ez lett egy minta alapján ez igy jo?"
+
+5. prompt:
+   "a bdd-t akkor lekrealtad vagy nekem kell megcsinalni?"
+
+6. prompt:
+   "nem ugy volt a feladatnal?"
+
+7. prompt:
+   "a behave nekem nem működik a python -m pytest test_app.py -v tdd-re viszont igen"
+
+8. prompt (a postman_collection.json csatolásával):
+   "ez igy megfelelő api testingnél?"
+   -> Az AI jelezte, hogy rossz sorrend miatt 2 kérés elbukik; a sorrendet a Postmanben javítottam.
+
+9. prompt (a javított postman_collection.json csatolásával):
+   "a postmanen belül javitottam igy mar jo?"
+
+10. prompt (a postman_collection.json csatolásával):
+   "javitottam a postmanbe"
+
+11. prompt (a load_test.py és a test_ui.py csatolásával):
+   "terheléses teszt és a UI teszt is elkészült , megfelelő:"
+
+12. prompt (az index.html csatolásával, szöveg nélkül)
+
+13. prompt (a README.md csatolásával):
+   "ez lett a readme.md ez igy megfelel?"
