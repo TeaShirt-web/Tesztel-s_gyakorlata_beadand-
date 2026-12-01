@@ -1,3 +1,4 @@
+<!-- A README.md tökéletes megjelenése érdekében VS Code-ban nyomja meg a Ctrl + Shift + V kombinációt (Markdown Preview)! -->
 <h1>Szám-összegző REST API – tesztelési beadandó</h1>
 <h2>Telepítés</h2>
 <p>Előfeltételek: Python 3.10 vagy újabb, Google Chrome (a UI tesztekhez), Postman (az API tesztekhez).</p>
